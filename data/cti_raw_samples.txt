@@ -1,0 +1,3 @@
+4H RAT is a piece of malware linked to Putter Panda, with evidence of its use dating back to at least 2007.
+It relies on HTTP for command and control communication and has the ability to create a remote shell on infected systems.
+The malware can also download additional payloads to execute arbitrary commands.

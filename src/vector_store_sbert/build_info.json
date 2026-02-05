@@ -1,0 +1,8 @@
+{
+  "model_name": "sentence-transformers/all-MiniLM-L12-v2",
+  "batch_size": 64,
+  "vector_dim": 384,
+  "count": 17462,
+  "faiss_index": "IndexFlatIP (cosine via normalized embeddings)",
+  "stix_path": "../data/cti/enterprise-attack/enterprise-attack.json"
+}
