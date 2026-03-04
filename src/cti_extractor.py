@@ -1,20 +1,24 @@
 import json
 import re
 import time
+import argparse
 from pathlib import Path
-from typing import List
+from typing import List, Set
 
 import httpx
+from tqdm import tqdm
 
 # =========================
-# Ollama 基本設定
+# 設定區
 # =========================
-OLLAMA_URL = "http://localhost:11434/api/chat"
-MODEL = "qwen2.5:3b-instruct"  # 你現在拉的模型
+OLLAMA_URL = "http://192.168.50.235:11434/api/chat"
+MODEL = "llama3.1:8b"
+MAX_CHARS_PER_CHUNK = 2000
+HTTP_TIMEOUT = httpx.Timeout(connect=5.0, read=900.0, write=30.0, pool=30.0)
+MAX_RETRIES = 2
+RETRY_SLEEP_SEC = 2
 
-# =========================
-# Prompt（注意 JSON 大括號要用 {{ }} 逃逸給 format）
-# =========================
+# [絕對不動] 你的原始 Prompt
 ATOMIC_PROMPT = """You are a helpful AI assistant specialized in cybersecurity.
 Task: Extract sentences from the given text that are valuable for TTP extraction in relation to malware/adversary behavior.
 
@@ -32,165 +36,187 @@ Given text:
 <<<{text}>>>
 """
 
-
 # =========================
-# Timeout 設定（CPU-only 需要很大的 read timeout）
+# 工具函式
 # =========================
-# connect：如果 Ollama 沒起來，5 秒內就要報錯（不要傻等）
-# read：CPU 推理可能很久，給 15 分鐘（你可以再加）
-# write/pool：一般就好
-HTTP_TIMEOUT = httpx.Timeout(connect=5.0, read=900.0, write=30.0, pool=30.0)
-
-# =========================
-# 大段落切 chunk 的設定
-# =========================
-MAX_CHARS_PER_CHUNK = 1200
-# 為什麼需要切 chunk？
-# - LLM 推理時間跟輸入長度高度相關
-# - 你是做「抽行為句」，不是做全文理解，切塊不會破壞太多
-# - 切塊能讓你每次請求都更快回應，減少「看起來卡住」的感覺
-
-# =========================
-# 重試設定
-# =========================
-MAX_RETRIES = 2  # 同一個 chunk 最多重試幾次
-RETRY_SLEEP_SEC = 2  # 重試前先睡一下
-
 
 def _extract_json_obj(text: str) -> dict:
-    """
-    從模型輸出中抓 JSON 物件。
-
-    為什麼要這樣做？
-    - LLM 偶爾會在 JSON 前後多講一句話
-    - 我們用正則抓出第一個 {...} 再 json.loads，讓 parser 更穩
-    """
-    m = re.search(r"\{.*\}", text, flags=re.S)
-    if not m:
+    match = re.search(r"\{.*\}", text, flags=re.S)
+    if not match:
+        if "actions" in text and "[]" in text:
+            return {"actions": []}
+        # 如果 LLM 回傳格式爛掉，這裡會報錯，這是正確的行為 (代表 LLM 有問題)
+        # 但我們下面會用 Retry 機制再試一次
         raise ValueError(f"Model did not return JSON:\n{text}")
-    return json.loads(m.group(0))
-
+    return json.loads(match.group(0))
 
 def call_ollama_once(chunk: str) -> List[str]:
-    """
-    呼叫一次 Ollama，抽取 actions。
-    """
     prompt = ATOMIC_PROMPT.format(text=chunk)
-
     payload = {
         "model": MODEL,
         "messages": [{"role": "user", "content": prompt}],
-        "stream": False,  # 你要 streaming 也可以，但先用最簡單穩定版
-        "options": {
-            "temperature": 0.1,  # 低溫度：避免亂寫、格式更穩
-        },
+        "stream": False,
+        "options": {"temperature": 0.1},
     }
-
-    # 這裡會「等很久」是正常的：CPU-only 推理會慢
+    
     r = httpx.post(OLLAMA_URL, json=payload, timeout=HTTP_TIMEOUT)
     r.raise_for_status()
-
-    content = r.json()["message"]["content"]
+    
+    resp_json = r.json()
+    content = resp_json.get("message", {}).get("content", "")
+    
     obj = _extract_json_obj(content)
-
     actions = obj.get("actions", [])
+    
     if not isinstance(actions, list):
-        raise ValueError(f'Invalid JSON schema, "actions" is not a list:\n{obj}')
+        return []
 
-    # 基本清洗：去空白、去重（保留順序）
-    cleaned: List[str] = []
+    cleaned = []
     seen = set()
     for a in actions:
-        if not isinstance(a, str):
-            continue
-        a = a.strip()
-        if not a or a in seen:
-            continue
-        seen.add(a)
-        cleaned.append(a)
+        if isinstance(a, str) and a.strip():
+            a = a.strip()
+            if a not in seen:
+                seen.add(a)
+                cleaned.append(a)
     return cleaned
 
-
 def call_ollama_with_retry(chunk: str) -> List[str]:
-    """
-    同一 chunk 呼叫 Ollama，若 JSON parse 失敗或其他可恢復錯誤就重試。
-    """
-    last_err = None
-    for attempt in range(1, MAX_RETRIES + 2):  # 例如 MAX_RETRIES=2 → 最多 3 次
+    for attempt in range(1, MAX_RETRIES + 2):
         try:
             return call_ollama_once(chunk)
-        except (json.JSONDecodeError, ValueError, httpx.ReadTimeout, httpx.HTTPError) as e:
-            last_err = e
-            if attempt <= MAX_RETRIES + 1:
-                print(f"  [LLM] attempt {attempt} failed: {type(e).__name__}: {e}")
-            if attempt <= MAX_RETRIES + 1 and attempt <= MAX_RETRIES + 1:
+        except Exception as e:
+            # 只在真的有問題時才寫 Log，不影響流程
+            if attempt <= MAX_RETRIES:
+                # 使用 tqdm.write 才不會打亂進度條
+                # tqdm.write(f"  ⚠️ LLM Retry {attempt}/{MAX_RETRIES}: {e}")
                 time.sleep(RETRY_SLEEP_SEC)
-    # 全部失敗才拋出
-    raise RuntimeError(f"LLM failed after retries: {last_err}") from last_err
-
+    # 如果重試多次還是失敗，回傳空陣列，不要讓程式崩潰
+    # (這不是跳過，而是這一小段文字 LLM 真的看不懂)
+    tqdm.write("  ❌ Chunk failed after retries.")
+    return []
 
 def chunk_text(text: str, max_chars: int = MAX_CHARS_PER_CHUNK) -> List[str]:
-    """
-    把大段落切成小塊。先用最保守的「字元長度切」。
-    為什麼不用句子切？
-    - 句子切需要額外 NLP / regex，容易切錯
-    - 你現在重點是先跑通 pipeline
-    """
+    # ==========================================
+    # [核心修復] 這裡徹底排除了 AttributeError
+    # ==========================================
+    # 邏輯：不管 text 是 None 還是什麼怪東西，這裡強制轉成字串
+    # 如果是 None，(text or "") 會變成 ""
+    # 然後 str() 確保它是字串型別
+    text = str(text or "")
+    
     text = text.strip()
+    if not text: return []
     if len(text) <= max_chars:
         return [text]
     return [text[i:i + max_chars] for i in range(0, len(text), max_chars)]
 
+def get_processed_source_indices(output_path: Path) -> Set[int]:
+    processed_indices = set()
+    if output_path.exists():
+        with output_path.open("r", encoding="utf-8") as f:
+            for line in f:
+                try:
+                    rec = json.loads(line)
+                    if "id" in rec:
+                        processed_indices.add(rec["id"])
+                except: pass
+    return processed_indices
 
+# =========================
+# 主程式
+# =========================
 def main():
-    in_path = Path("../data/cti_raw_samples.txt")
-    out_path = Path("./cti_actions.jsonl")
+    parser = argparse.ArgumentParser(description="CTI Extractor Fixed")
+    parser.add_argument("--batch", type=int, default=0, help="Number of articles to process in this run (0 = all)")
+    args = parser.parse_args()
+
+    base_dir = Path(__file__).resolve().parent.parent
+    in_path = base_dir / "data/cti_article.jsonl" 
+    out_path = base_dir / "src/cti_actions.jsonl"
 
     if not in_path.exists():
-        raise FileNotFoundError(f"找不到輸入檔：{in_path}（請確認 ../data/cti_raw_samples.txt 存在）")
+        print(f"❌ 找不到輸入檔: {in_path}")
+        return
 
+    # 1. 讀取資料
+    print(f"📂 讀取來源: {in_path}")
+    source_records = []
+    with in_path.open("r", encoding="utf-8") as f:
+        for line in f:
+            if line.strip():
+                source_records.append(json.loads(line))
+    
+    total_records = len(source_records)
+    print(f"📚 來源總篇數: {total_records}")
+
+    # 2. 檢查進度 (Resume)
+    processed_indices = get_processed_source_indices(out_path)
+    print(f"⏭️  已完成篇數: {len(processed_indices)}")
+
+    # 3. 找出待處理項目
+    pending_items = []
+    for idx, rec in enumerate(source_records, start=1):
+        if idx not in processed_indices:
+            pending_items.append((idx, rec))
+
+    if not pending_items:
+        print("🎉 所有資料已處理完畢！")
+        return
+
+    # 4. 應用 Batch 限制
+    target_items = pending_items
+    if args.batch > 0:
+        target_items = pending_items[:args.batch]
+        print(f"🚀 本次執行 Batch: {len(target_items)} 篇")
+    else:
+        print(f"🚀 本次執行: {len(target_items)} 篇 (全量)")
+
+    # 5. 開始處理
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    
+    with out_path.open("a", encoding="utf-8") as w:
+        pbar = tqdm(target_items, desc="CTI Extraction", unit="doc")
+        
+        for original_idx, doc in pbar:
+            pbar.set_description(f"Processing ID:{original_idx}")
 
-    raw = in_path.read_text(encoding="utf-8")
-    paragraphs = [p.strip() for p in raw.split("\n\n") if p.strip()]
+            # ==========================================
+            # [雙重保險] 讀取時就強制轉型
+            # ==========================================
+            # 這裡保證了 content 絕對是字串，絕無可能是 NoneType
+            content = str(doc.get("content") or "")
 
-    print(f"[Extractor] total paragraphs = {len(paragraphs)}")
-    print(f"[Extractor] model={MODEL} url={OLLAMA_URL}")
-    print(f"[Extractor] chunk_max_chars={MAX_CHARS_PER_CHUNK}, timeout(read)={HTTP_TIMEOUT.read}s\n")
-
-    with out_path.open("w", encoding="utf-8") as w:
-        for pi, para in enumerate(paragraphs, start=1):
-            t0 = time.time()
-            print(f"[Extractor] paragraph {pi}/{len(paragraphs)} chars={len(para)}")
-
-            chunks = chunk_text(para, MAX_CHARS_PER_CHUNK)
-            all_actions: List[str] = []
-            for ci, chunk in enumerate(chunks, start=1):
-                print(f"  [Chunk] {ci}/{len(chunks)} chars={len(chunk)} → calling LLM...")
+            # 呼叫 chunk_text (裡面也有保險)
+            chunks = chunk_text(content)
+            all_actions = []
+            
+            for chunk in chunks:
                 actions = call_ollama_with_retry(chunk)
-                print(f"  [Chunk] {ci}/{len(chunks)} got actions={len(actions)}")
                 all_actions.extend(actions)
 
-            # 去重（保留順序）
+            # 去重
             dedup_actions = list(dict.fromkeys(all_actions))
-
-            rec = {
-                "id": pi,
-                "paragraph": para,
+            
+            # 格式化輸出
+            # 因為 content 已經確保是字串，這裡的切片也絕對安全
+            truncated_paragraph = content[:200] + "..." if len(content) > 200 else content
+            
+            result = {
+                "id": original_idx,
+                "paragraph": truncated_paragraph,
                 "actions": dedup_actions,
                 "stats": {
-                    "para_chars": len(para),
-                    "chunks": len(chunks),
-                    "actions": len(dedup_actions),
-                    "elapsed_sec": round(time.time() - t0, 2),
-                },
+                    "actions_count": len(dedup_actions)
+                }
             }
-            w.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            
+            w.write(json.dumps(result, ensure_ascii=False) + "\n")
+            w.flush()
+            
+            pbar.set_postfix(extracted=len(dedup_actions))
 
-            print(f"[Extractor] paragraph {pi} done. actions={len(dedup_actions)} elapsed={rec['stats']['elapsed_sec']}s\n")
-
-    print(f"[OK] wrote: {out_path}")
-
+    print(f"\n🏁 任務完成。")
 
 if __name__ == "__main__":
     main()

@@ -10,19 +10,23 @@ from tqdm import tqdm
 # =========================
 # 1. 設定區 (Configuration)
 # =========================
-OLLAMA_URL = "http://localhost:11434/api/chat"
+OLLAMA_URL = "http://192.168.50.235:11434/api/chat"
 MODEL = "llama3.1:8b"  # 確保你的 Ollama 有這個模型
 
+# [最佳實踐] 自動定位專案根目錄，不管在哪執行都不會報錯路徑
+base_dir = Path(__file__).resolve().parent.parent
+
 # 輸入檔案
-# cti_actions.jsonl -> 用來抓 "paragraph" (原始情資段落)
-ACTIONS_PATH = Path("./cti_actions.jsonl")
-# cti_candidates_set.jsonl -> 用來抓 "ranked_techniques" (候選名單)
-DOC_CAND_PATH = Path("./cti_candidates_set.jsonl")
-# MITRE STIX -> 用來把 ID 轉成名稱給 LLM 看 (例如 T1059 -> Command and Scripting Interpreter)
-ATTACK_STIX_PATH = Path("../data/cti/enterprise-attack/enterprise-attack.json")
+# 指向 data 資料夾內的原始文章
+ACTIONS_PATH = base_dir / "data/cti_article.jsonl"
+# 指向 src 資料夾內的候選名單
+DOC_CAND_PATH = base_dir / "src/cti_candidates_set.jsonl"
+# 指向 data 資料夾內的 STIX 檔
+ATTACK_STIX_PATH = base_dir / "data/cti/enterprise-attack/enterprise-attack.json"
 
 # 輸出檔案
-OUT_PATH = Path("./cti_validate_rank.jsonl")
+# 輸出到 src 資料夾
+OUT_PATH = base_dir / "src/cti_validate_rank.jsonl"
 
 # 參數
 TIMEOUT_READ = 1500.0  # 秒
@@ -51,7 +55,7 @@ Input Format:
 
 Output Format (Strict JSON):
 Return a JSON object with a single key "final_ttp_list".
-The list should contain objects with "technique_id" and "reason".
+The list should contain objects with "technique_id" and "reason", ordered from highest confidence to lowest.
 
 Example Output:
 {
@@ -121,7 +125,7 @@ def call_ollama(prompt: str) -> str:
         "stream": False,
         "options": {
             "temperature": 0.0, # 論文設定溫度為 0 
-            "num_predict": 512
+            "num_predict": 2048
         },
     }
     r = httpx.post(OLLAMA_URL, json=payload, timeout=TIMEOUT_READ)
@@ -139,11 +143,10 @@ def main():
     # 讀取 Paragraph (來源: cti_actions.jsonl)
     doc_para_map = {}
     with ACTIONS_PATH.open("r", encoding="utf-8") as f:
-        for line in f:
-            obj = json.loads(line)
-            # 假設 key 是 "id" 或 "doc_id"，這裡依你的檔案統一
-            doc_id = obj.get("id") or obj.get("doc_id")
-            doc_para_map[doc_id] = obj.get("paragraph", "")
+        for idx, line in enumerate(f, start=1):
+            if line.strip():
+                obj = json.loads(line)
+                doc_para_map[idx] = obj.get("content", "")
 
     # 讀取 Candidates (來源: cti_candidates_set.jsonl)
     doc_cand_map = {}

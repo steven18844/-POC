@@ -39,7 +39,7 @@ def main():
 
     with OUT_PATH.open("w", encoding="utf-8") as w:
         for doc_id, counter in doc_votes.items():
-            ranked = counter.most_common(TOP_N)
+            ranked = counter.most_common()
 
             rec = {
                 "doc_id": doc_id,

@@ -57,11 +57,9 @@
         "wazuh_analysis": [
             {
                 "ttp_id": [
-                    "T1110.001",
                     "T1021.004"
                 ],
                 "ttp_name": [
-                    "Password Guessing",
                     "SSH"
                 ],
                 "description": "sshd: authentication failed."
