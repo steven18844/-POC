@@ -180,6 +180,9 @@ def main():
         # ==========================================
         record = {
             "batch_id": batch_id,
+            "start_line": target_batch.get("start_line"),
+            "end_line": target_batch.get("end_line"),
+            "window_group": target_batch.get("window_group"),
             "llm_context": llm_output.get("context", "N/A"),
             "llm_actions": llm_output.get("actions", [])
         }

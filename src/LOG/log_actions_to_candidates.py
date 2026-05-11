@@ -181,7 +181,7 @@ def main():
 
     print(f"[Start] Processing Batch {target_id} from {INPUT_PATH}...")
 
-    with OUT_PATH.open("w", encoding="utf-8") as w:
+    with OUT_PATH.open("a", encoding="utf-8") as w:
         for batch_id, action_idx, action_text in iter_log_actions(INPUT_PATH, target_batch_id=target_id):
             total += 1
             

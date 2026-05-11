@@ -1,0 +1,119 @@
+[
+    {
+        "log_batch_id": "Log_#1",
+        "extracted_log_ttps": [
+            "T1110",
+            "T1078",
+            "T1021.004"
+        ],
+        "total_cti_matches": 13,
+        "match_details": [
+            {
+                "matched_cti_id": 14,
+                "overlap_count": 2,
+                "jaccard_score": 0.1818,
+                "overlapping_ttps": [
+                    "T1078",
+                    "T1021.004"
+                ]
+            },
+            {
+                "matched_cti_id": 125,
+                "overlap_count": 1,
+                "jaccard_score": 0.1429,
+                "overlapping_ttps": [
+                    "T1078"
+                ]
+            },
+            {
+                "matched_cti_id": 76,
+                "overlap_count": 1,
+                "jaccard_score": 0.125,
+                "overlapping_ttps": [
+                    "T1110"
+                ]
+            },
+            {
+                "matched_cti_id": 88,
+                "overlap_count": 1,
+                "jaccard_score": 0.1111,
+                "overlapping_ttps": [
+                    "T1078"
+                ]
+            },
+            {
+                "matched_cti_id": 93,
+                "overlap_count": 1,
+                "jaccard_score": 0.1111,
+                "overlapping_ttps": [
+                    "T1078"
+                ]
+            },
+            {
+                "matched_cti_id": 23,
+                "overlap_count": 1,
+                "jaccard_score": 0.1,
+                "overlapping_ttps": [
+                    "T1078"
+                ]
+            },
+            {
+                "matched_cti_id": 22,
+                "overlap_count": 1,
+                "jaccard_score": 0.0833,
+                "overlapping_ttps": [
+                    "T1021.004"
+                ]
+            },
+            {
+                "matched_cti_id": 32,
+                "overlap_count": 1,
+                "jaccard_score": 0.0769,
+                "overlapping_ttps": [
+                    "T1110"
+                ]
+            },
+            {
+                "matched_cti_id": 49,
+                "overlap_count": 2,
+                "jaccard_score": 0.0465,
+                "overlapping_ttps": [
+                    "T1110",
+                    "T1078"
+                ]
+            },
+            {
+                "matched_cti_id": 16,
+                "overlap_count": 1,
+                "jaccard_score": 0.0357,
+                "overlapping_ttps": [
+                    "T1078"
+                ]
+            },
+            {
+                "matched_cti_id": 26,
+                "overlap_count": 1,
+                "jaccard_score": 0.0286,
+                "overlapping_ttps": [
+                    "T1078"
+                ]
+            },
+            {
+                "matched_cti_id": 112,
+                "overlap_count": 1,
+                "jaccard_score": 0.0244,
+                "overlapping_ttps": [
+                    "T1078"
+                ]
+            },
+            {
+                "matched_cti_id": 43,
+                "overlap_count": 1,
+                "jaccard_score": 0.0217,
+                "overlapping_ttps": [
+                    "T1078"
+                ]
+            }
+        ]
+    }
+]

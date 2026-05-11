@@ -76,7 +76,7 @@ def main():
     # 確保輸出目錄存在
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-    with OUT_PATH.open("w", encoding="utf-8") as w:
+    with OUT_PATH.open("a", encoding="utf-8") as w:
         # 依照 batch_id 排序輸出，保持整齊
         for bid in sorted(batch_votes.keys()):
             counter = batch_votes[bid]

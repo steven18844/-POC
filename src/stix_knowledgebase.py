@@ -1,10 +1,3 @@
-# src/stix_knowledgebase.py
-"""
-對應論文位置：Knowledge Base Construction
-目的：從 enterprise-attack.json 抽出
-( procedure text = relationship.description ) -> ( technique ID = Txxxx / Txxxx.yyy )
-"""
-
 import json
 from dataclasses import dataclass
 from typing import Dict, List, Any

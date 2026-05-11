@@ -150,6 +150,7 @@ def main():
     
     # 讀取 Context
     batch_context_map = {}
+    batch_meta_map = {}
     if CONTEXT_PATH.exists():
         with CONTEXT_PATH.open("r", encoding="utf-8") as f:
             for line in f:
@@ -157,6 +158,11 @@ def main():
                 obj = json.loads(line)
                 bid = obj.get("batch_id")
                 batch_context_map[bid] = obj.get("llm_context", "")
+                batch_meta_map[bid] = {
+                    "start_line": obj.get("start_line"),
+                    "end_line": obj.get("end_line"),
+                    "window_group": obj.get("window_group"),
+                }
     else:
         print(f"❌ Context file not found: {CONTEXT_PATH}")
         return
@@ -183,7 +189,7 @@ def main():
     print(f"🎯 Validating {len(target_batches)} batches...")
 
     # B. 執行 Validator
-    with OUT_PATH.open("w", encoding="utf-8") as w:
+    with OUT_PATH.open("a", encoding="utf-8") as w:
         for batch_id in tqdm(target_batches, desc="Validating", unit="batch"):
             
             narrative = batch_context_map.get(batch_id)
@@ -211,8 +217,12 @@ def main():
                     time.sleep(1)
             
             # [修改點] 調整輸出順序：batch_id -> narrative_snippet -> candidates -> validated
+            meta = batch_meta_map.get(batch_id, {})
             output_obj = {
                 "batch_id": batch_id,
+                "start_line": meta.get("start_line"),
+                "end_line": meta.get("end_line"),
+                "window_group": meta.get("window_group"),
                 "narrative_snippet": narrative[:100] + "...", # 移到前面了
                 "input_candidates": candidates,
                 "validated_ttp_list": final_list

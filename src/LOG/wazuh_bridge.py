@@ -18,7 +18,11 @@ REPLAY_FILE_PATH = "/home/test/cti-ttp-pipeline/data/replay_ssh.log"
 OUTPUT_JSON_PATH = "wazuh_analysis_result.json" 
 STATE_FILE = "bridge_state.json"
 
-BATCH_SIZE = 50                 
+BATCH_SIZE = 50
+# 50 行視窗、每次往後 25 行：
+# base:   1-50, 51-100, 101-150 ...
+# offset: 26-75, 76-125, 126-175 ...
+STRIDE_SIZE = 25
 WAIT_TIME = 15  
 FETCH_SIZE = 200 
 
@@ -98,10 +102,15 @@ class WazuhLogBridge:
 
         return detected_ttps
 
-    def save_to_json(self, batch_id, log_batch, wazuh_results):
+    def save_to_json(self, batch_id, log_batch, wazuh_results, start_line, end_line, window_group):
         record = {
             "batch_id": batch_id,
             "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "start_line": start_line,
+            "end_line": end_line,
+            "window_group": window_group,
+            "window_size": BATCH_SIZE,
+            "stride_size": STRIDE_SIZE,
             "input_logs": [line.strip() for line in log_batch],
             "wazuh_analysis": wazuh_results
         }
@@ -126,15 +135,16 @@ def load_state():
         with open(STATE_FILE, "r") as f:
             try:
                 state = json.load(f)
-                return state.get("next_line", 0), state.get("last_valid_analysis", [])
+                return state.get("next_start_line", state.get("next_line", 0)), state.get("last_valid_analysis", [])
             except:
                 pass
     return 0, []
 
-def save_state(line_num, analysis_result):
+def save_state(next_start_line, analysis_result):
     with open(STATE_FILE, "w") as f:
         json.dump({
-            "next_line": line_num,
+            "next_start_line": next_start_line,
+            "next_line": next_start_line,
             "last_valid_analysis": analysis_result
         }, f)
 
@@ -150,9 +160,10 @@ def main():
         all_lines = f.readlines()
     
     start_line, last_valid_analysis = load_state()
-    end_line = start_line + BATCH_SIZE
-    
-    batch_id = (start_line // BATCH_SIZE) + 1
+    end_line = min(start_line + BATCH_SIZE, len(all_lines))
+
+    batch_id = (start_line // STRIDE_SIZE) + 1
+    window_group = "base" if start_line % BATCH_SIZE == 0 else "offset"
     total_lines = len(all_lines)
     
     if start_line >= total_lines:
@@ -162,7 +173,8 @@ def main():
     current_batch = all_lines[start_line : end_line]
     
     print(f"\n{'='*10} 第 {batch_id} 批次 {'='*10}")
-    print(f"📄 處理行數: {start_line} ~ {min(end_line, total_lines)}")
+    print(f"📄 視窗類型: {window_group}")
+    print(f"📄 處理行數: {start_line + 1} ~ {end_line}")
     
     # 執行流程
     bridge.write_logs(current_batch)
@@ -192,10 +204,17 @@ def main():
             final_results = []
 
     # 存檔 (存的是乾淨的 final_results)
-    bridge.save_to_json(batch_id, current_batch, final_results)
+    bridge.save_to_json(
+        batch_id=batch_id,
+        log_batch=current_batch,
+        wazuh_results=final_results,
+        start_line=start_line + 1,
+        end_line=end_line,
+        window_group=window_group,
+    )
     
     # 更新狀態
-    save_state(end_line, final_results)
+    save_state(start_line + STRIDE_SIZE, final_results)
     
     print(f"✨ 任務完成！")
 
