@@ -132,6 +132,32 @@ def call_ollama(prompt: str) -> str:
     r.raise_for_status()
     return r.json()["message"]["content"]
 
+
+def load_validated_docs(out_path: Path) -> set:
+    """
+    讀取既有 cti_validate_rank.jsonl，回傳已驗證過的 doc_id。
+    讓 validator 重跑時只處理新增文件，不覆蓋舊結果。
+    """
+    validated = set()
+    if not out_path.exists():
+        return validated
+
+    with out_path.open("r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                obj = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            doc_id = obj.get("doc_id")
+            if doc_id is not None:
+                validated.add(doc_id)
+
+    return validated
+
+
 # =========================
 # 4. 主程式
 # =========================
@@ -158,11 +184,19 @@ def main():
             doc_cand_map[doc_id] = obj.get("ranked_techniques", [])
 
     print(f"Found {len(doc_cand_map)} documents to validate.")
+    validated_docs = load_validated_docs(OUT_PATH)
+    print(f"Already validated documents: {len(validated_docs)}")
 
     # B. 執行 Validator 迴圈
-    with OUT_PATH.open("w", encoding="utf-8") as w:
+    new_count = 0
+    skipped_count = 0
+    with OUT_PATH.open("a", encoding="utf-8") as w:
         # tqdm 進度條
         for doc_id, candidates in tqdm(doc_cand_map.items(), desc="Validating", unit="doc"):
+            if doc_id in validated_docs:
+                skipped_count += 1
+                continue
+
             paragraph = doc_para_map.get(doc_id)
             
             # 檢查資料完整性
@@ -195,8 +229,11 @@ def main():
             }
             w.write(json.dumps(output_obj, ensure_ascii=False) + "\n")
             w.flush()
+            new_count += 1
 
     print(f"Done! Validated list saved to {OUT_PATH}")
+    print(f"New documents validated: {new_count}")
+    print(f"Skipped existing documents: {skipped_count}")
 
 if __name__ == "__main__":
     main()

@@ -77,6 +77,32 @@ def iter_actions(actions_jsonl: Path):
                 yield doc_id, i, a
 
 
+def load_processed_actions(out_path: Path) -> set:
+    """
+    讀取既有 cti_action_candidates.jsonl，回傳已處理過的
+    (doc_id, action_idx) 集合，避免重跑時覆蓋或重複追加。
+    """
+    processed = set()
+    if not out_path.exists():
+        return processed
+
+    with out_path.open("r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                obj = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            doc_id = obj.get("doc_id")
+            action_idx = obj.get("action_idx")
+            if doc_id is not None and action_idx is not None:
+                processed.add((doc_id, action_idx))
+
+    return processed
+
+
 def main():
     # 1) 基本檢查
     if not INDEX_PATH.exists():
@@ -96,10 +122,17 @@ def main():
 
     # 3) 逐 action 做：mask → embed → faiss top-k → vote → 寫檔
     total = 0
+    skipped = 0
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    processed_actions = load_processed_actions(OUT_PATH)
+    print(f"[Resume] existing processed actions = {len(processed_actions)}")
 
-    with OUT_PATH.open("w", encoding="utf-8") as w:
+    with OUT_PATH.open("a", encoding="utf-8") as w:
         for doc_id, action_idx, action_text in iter_actions(ACTIONS_PATH):
+            if (doc_id, action_idx) in processed_actions:
+                skipped += 1
+                continue
+
             total += 1
             action_masked = mask_entities(action_text)
 
@@ -134,7 +167,8 @@ def main():
                 print(f"[Progress] processed actions = {total}")
 
     print(f"[OK] wrote: {OUT_PATH}")
-    print(f"[OK] total actions processed: {total}")
+    print(f"[OK] new actions processed: {total}")
+    print(f"[OK] skipped existing actions: {skipped}")
 
 
 if __name__ == "__main__":
