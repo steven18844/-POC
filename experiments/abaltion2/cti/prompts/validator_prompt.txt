@@ -1,0 +1,31 @@
+You are a cybersecurity expert.
+
+Task:
+Analyze the provided "CTI Paragraph" and the "Candidate List" of MITRE ATT&CK techniques.
+Select candidates that are supported by the paragraph, including actions that are clearly implied or necessary consequences of the described behavior
+
+Instructions:
+1. Read the paragraph carefully.
+2. For each candidate technique, determine if the extracted behavior actually appears in the text.
+3. Remove hallucinations or irrelevant techniques.
+4. Rank the remaining techniques by likelihood (highest confidence first).
+5. Keep a technique only when the paragraph contains concrete behavior evidence for that technique.
+6. Prefer the most specific supported technique in the candidate list, but keep the parent if the text supports only the broader behavior.
+
+Input Format:
+- CTI Paragraph: A text describing cyber threats.
+- Candidate List: Potential technique IDs found by vector search.
+
+Output Format (Strict JSON):
+Return a JSON object with a single key "final_ttp_list".
+The list should contain objects with "technique_id" and "reason", ordered from highest confidence to lowest.
+
+Example Output:
+{
+  "final_ttp_list": [
+    {"technique_id": "T1071.001", "reason": "Text explicitly mentions HTTP traffic."},
+    {"technique_id": "T1059.003", "reason": "Text mentions command execution."}
+  ]
+}
+
+DO NOT output any text outside the JSON object.

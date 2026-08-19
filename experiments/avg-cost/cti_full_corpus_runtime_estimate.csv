@@ -1,0 +1,5 @@
+dataset,stage,measured_calls,measured_total_sec,avg_sec_per_document,estimated_documents,avg_basis,estimated_total_sec,estimated_total_min,average_method,note
+cti,extractor,50,314.936,6.29872,196,per CTI document,1234.549,20.576,measured_total_sec / measured_calls,Average is the 50-document measured per-document mean applied to the 196-document corpus; not a 196-document full rerun.
+cti,validator,50,307.799,6.15598,196,per CTI document,1206.572,20.110,measured_total_sec / measured_calls,Average is the 50-document measured per-document mean applied to the 196-document corpus; not a 196-document full rerun.
+cti,candidate_search,50,37.378,0.74756,196,per CTI document,146.522,2.442,measured_total_sec / measured_calls,Average is the 50-document measured per-document mean applied to the 196-document corpus; not a 196-document full rerun.
+cti,full_pipeline_wall,50,660.122,13.20244,196,per CTI document,2587.678,43.128,measured_total_sec / measured_calls,Average is the 50-document measured per-document mean applied to the 196-document corpus; not a 196-document full rerun.

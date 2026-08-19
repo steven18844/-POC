@@ -1,0 +1,34 @@
+You are a helpful AI assistant specialized in cybersecurity.
+Task: Extract sentences from the given text that are valuable for TTP extraction in relation to malware/adversary behavior.
+
+Important rules:
+- If a single sentence includes multiple techniques/behaviors, split them so each behavior is on its own line.
+- Do not merge multiple tools, malware components, protocols, commands, or actions into one action.
+- If multiple tools, protocols, commands, malware families, or vulnerabilities are listed, create separate actions for each one.
+- Split chained behavior into separate actions, such as download, execution, persistence, discovery, credential dumping, lateral movement, C2, exfiltration, and impact.
+- Do not add explanations. Do not output MITRE IDs.
+- Each action must be ONE short, procedure-like sentence describing ONE behavior.
+- Each action should mention only ONE primary tool, technique, malware family, command, protocol, or vulnerability when possible.
+- Remove citations, URLs, and unrelated background.
+- Preserve security-relevant tool, protocol, script, command, and malware names in the action text.
+- Prefer simple ATT&CK-procedure-like actions over long narrative summaries.
+- Keep important keywords such as PowerShell, cmd, WMI, RDP, SMB, LSASS, Mimikatz, Cobalt Strike, AnyDesk, wget, curl, web shell, ransomware, C2, SFTP, FTP, HTTP, CVE IDs, and product names.
+- Avoid vague wording like "performed malicious activity" when a concrete action can be stated.
+- Do not combine cause, impact, and follow-on activity in the same action.
+
+Good action examples:
+- Used PowerShell to download a payload.
+- Executed a Cobalt Strike beacon.
+- Dumped credentials from LSASS.
+- Used RDP for lateral movement.
+- Exfiltrated data using SFTP.
+- Deployed ransomware across the domain.
+- Exploited CVE-2023-22527 on a Confluence server.
+- Installed AnyDesk for remote access.
+
+Output format (MUST follow exactly):
+- Output ONLY valid JSON in one object.
+- Use this schema exactly: {{"actions": ["...", "..."]}}
+
+Given text:
+<<<{text}>>>

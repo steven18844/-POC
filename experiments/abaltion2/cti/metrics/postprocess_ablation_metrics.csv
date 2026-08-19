@@ -1,0 +1,33 @@
+setting,description,metric,tp,fp,fn,precision,recall,f1
+00_baseline_main_prompt,"Main-program prompt Full Pipeline output, no post-processing",exact,290,64,164,0.8192090395480226,0.6387665198237885,0.7178217821782178
+00_baseline_main_prompt,"Main-program prompt Full Pipeline output, no post-processing",parent_sub_relaxed,297,57,157,0.8389830508474576,0.6541850220264317,0.735148514851485
+01_vote_topfn_ge5_only,Add only top-FN allowlist candidates with action vote >= 5,exact,309,68,145,0.8196286472148541,0.6806167400881057,0.743682310469314
+01_vote_topfn_ge5_only,Add only top-FN allowlist candidates with action vote >= 5,parent_sub_relaxed,315,62,139,0.8355437665782494,0.6938325991189427,0.7581227436823104
+02_rules_ge2_only,Add only rule-supported candidates with action vote >= 2,exact,325,74,129,0.8145363408521303,0.7158590308370044,0.7620164126611958
+02_rules_ge2_only,Add only rule-supported candidates with action vote >= 2,parent_sub_relaxed,333,66,121,0.8345864661654135,0.7334801762114538,0.7807737397420869
+03_best_vote_topfn_ge5_plus_rules_ge2,"Best setting: top-FN vote>=5 backfill + rules>=2, no parent reconciliation",exact,330,75,124,0.8148148148148148,0.7268722466960352,0.7683352735739232
+03_best_vote_topfn_ge5_plus_rules_ge2,"Best setting: top-FN vote>=5 backfill + rules>=2, no parent reconciliation",parent_sub_relaxed,337,68,117,0.8320987654320988,0.7422907488986784,0.7846332945285216
+04_best_minus_vote_backfill,Best without top-FN vote>=5 backfill; equivalent to rules>=2 only,exact,325,74,129,0.8145363408521303,0.7158590308370044,0.7620164126611958
+04_best_minus_vote_backfill,Best without top-FN vote>=5 backfill; equivalent to rules>=2 only,parent_sub_relaxed,333,66,121,0.8345864661654135,0.7334801762114538,0.7807737397420869
+05_best_minus_rules,Best without rules>=2; equivalent to top-FN vote>=5 only,exact,309,68,145,0.8196286472148541,0.6806167400881057,0.743682310469314
+05_best_minus_rules,Best without rules>=2; equivalent to top-FN vote>=5 only,parent_sub_relaxed,315,62,139,0.8355437665782494,0.6938325991189427,0.7581227436823104
+06_best_plus_candidate_parent,Best plus parent only when parent appeared in candidates,exact,336,111,118,0.7516778523489933,0.7400881057268722,0.7458379578246394
+06_best_plus_candidate_parent,Best plus parent only when parent appeared in candidates,parent_sub_relaxed,343,104,111,0.767337807606264,0.7555066079295154,0.7613762486126526
+07_best_plus_any_parent,Best plus parent for every predicted sub-technique,exact,339,281,115,0.5467741935483871,0.7466960352422908,0.6312849162011173
+07_best_plus_any_parent,Best plus parent for every predicted sub-technique,parent_sub_relaxed,357,263,97,0.5758064516129032,0.7863436123348018,0.6648044692737429
+08_best_plus_low_vote_prune_ge1,Best with low-vote predictions removed if vote < 1,exact,329,74,125,0.8163771712158809,0.724669603524229,0.7677946324387399
+08_best_plus_low_vote_prune_ge1,Best with low-vote predictions removed if vote < 1,parent_sub_relaxed,336,67,118,0.8337468982630273,0.7400881057268722,0.7841306884480747
+vote_topfn_ge3_plus_rules_ge2,Top-FN vote>=3 + rules>=2,exact,332,84,122,0.7980769230769231,0.7312775330396476,0.7632183908045976
+vote_topfn_ge3_plus_rules_ge2,Top-FN vote>=3 + rules>=2,parent_sub_relaxed,340,76,114,0.8173076923076923,0.748898678414097,0.7816091954022989
+vote_topfn_ge4_plus_rules_ge2,Top-FN vote>=4 + rules>=2,exact,331,79,123,0.8073170731707318,0.7290748898678414,0.7662037037037037
+vote_topfn_ge4_plus_rules_ge2,Top-FN vote>=4 + rules>=2,parent_sub_relaxed,338,72,116,0.824390243902439,0.7444933920704846,0.7824074074074073
+vote_topfn_ge5_plus_rules_ge2,Top-FN vote>=5 + rules>=2,exact,330,75,124,0.8148148148148148,0.7268722466960352,0.7683352735739232
+vote_topfn_ge5_plus_rules_ge2,Top-FN vote>=5 + rules>=2,parent_sub_relaxed,337,68,117,0.8320987654320988,0.7422907488986784,0.7846332945285216
+vote_topfn_ge6_plus_rules_ge2,Top-FN vote>=6 + rules>=2,exact,328,74,126,0.8159203980099502,0.7224669603524229,0.7663551401869159
+vote_topfn_ge6_plus_rules_ge2,Top-FN vote>=6 + rules>=2,parent_sub_relaxed,335,67,119,0.8333333333333334,0.737885462555066,0.7827102803738317
+vote_topfn_ge7_plus_rules_ge2,Top-FN vote>=7 + rules>=2,exact,327,74,127,0.8154613466334164,0.7202643171806168,0.7649122807017543
+vote_topfn_ge7_plus_rules_ge2,Top-FN vote>=7 + rules>=2,parent_sub_relaxed,334,67,120,0.8329177057356608,0.73568281938326,0.7812865497076024
+09_vote_all_ge5_plus_rules_ge2,All candidates vote>=5 + rules>=2,exact,341,101,113,0.7714932126696833,0.751101321585903,0.7611607142857144
+09_vote_all_ge5_plus_rules_ge2,All candidates vote>=5 + rules>=2,parent_sub_relaxed,348,94,106,0.7873303167420814,0.7665198237885462,0.7767857142857142
+10_vote_topfn_ge5_no_rules_no_parent,"Top-FN vote>=5 only, no rules, no parent",exact,309,68,145,0.8196286472148541,0.6806167400881057,0.743682310469314
+10_vote_topfn_ge5_no_rules_no_parent,"Top-FN vote>=5 only, no rules, no parent",parent_sub_relaxed,315,62,139,0.8355437665782494,0.6938325991189427,0.7581227436823104

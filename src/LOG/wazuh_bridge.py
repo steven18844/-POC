@@ -9,9 +9,12 @@ import urllib3
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 # --- 設定區 ---
-WAZUH_API_URL = "https://192.168.50.232:9200/wazuh-alerts-*/_search"
-WAZUH_USER = "admin"
-WAZUH_PASS = "SecretPassword"
+WAZUH_API_URL = os.getenv(
+    "WAZUH_API_URL",
+    "https://127.0.0.1:9200/wazuh-alerts-*/_search",
+)
+WAZUH_USER = os.getenv("WAZUH_USER", "admin")
+WAZUH_PASS = os.getenv("WAZUH_PASS", "")
 
 SOURCE_LOG_FILE = "/home/test/cti-ttp-pipeline/data/OpenSSH_2k.log" 
 REPLAY_FILE_PATH = "/home/test/cti-ttp-pipeline/data/replay_ssh.log" 

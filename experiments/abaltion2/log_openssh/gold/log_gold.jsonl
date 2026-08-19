@@ -1,0 +1,10 @@
+{"id": 1, "gold_ttps": ["T1110", "T1021.004"], "note": "SSH failed login/invalid-user activity; brute force against SSH."}
+{"id": 2, "gold_ttps": ["T1110", "T1021.004"], "note": "Repeated SSH authentication failures from the same source."}
+{"id": 3, "gold_ttps": ["T1110", "T1021.004"], "note": "High-volume SSH login attempts and failed root logins."}
+{"id": 4, "gold_ttps": ["T1110", "T1021.004"], "note": "SSH login attempts against root/support/test accounts."}
+{"id": 5, "gold_ttps": ["T1110", "T1021.004"], "note": "Invalid user and root SSH login failures."}
+{"id": 6, "gold_ttps": ["T1110", "T1021.004"], "note": "Repeated SSH login attempts against multiple usernames."}
+{"id": 7, "gold_ttps": ["T1110", "T1021.004"], "note": "SSH authentication attempts and failed login activity."}
+{"id": 8, "gold_ttps": ["T1110", "T1021.004"], "note": "High-volume SSH login attempts with multiple invalid users."}
+{"id": 9, "gold_ttps": ["T1110", "T1021.004"], "note": "Repeated SSH login attempts from one source IP."}
+{"id": 10, "gold_ttps": ["T1110", "T1021.004"], "note": "SSH login attempts and failed authentication events."}

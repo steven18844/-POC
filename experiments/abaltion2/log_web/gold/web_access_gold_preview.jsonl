@@ -1,0 +1,10 @@
+{"id": 1, "gold_ttps": ["T1595", "T1595.002"], "note": "Deterministic preview gold from synthetic web access log attack tags; requires human review."}
+{"id": 2, "gold_ttps": ["T1190"], "note": "Deterministic preview gold from synthetic web access log attack tags; requires human review."}
+{"id": 3, "gold_ttps": ["T1190"], "note": "Deterministic preview gold from synthetic web access log attack tags; requires human review."}
+{"id": 4, "gold_ttps": ["T1059", "T1105", "T1190"], "note": "Deterministic preview gold from synthetic web access log attack tags; requires human review."}
+{"id": 5, "gold_ttps": ["T1110"], "note": "Deterministic preview gold from synthetic web access log attack tags; requires human review."}
+{"id": 6, "gold_ttps": ["T1059", "T1105", "T1505.003"], "note": "Deterministic preview gold from synthetic web access log attack tags; requires human review."}
+{"id": 7, "gold_ttps": ["T1071.001", "T1105"], "note": "Deterministic preview gold from synthetic web access log attack tags; requires human review."}
+{"id": 8, "gold_ttps": ["T1595", "T1595.002"], "note": "Deterministic preview gold from synthetic web access log attack tags; requires human review."}
+{"id": 9, "gold_ttps": ["T1059", "T1105", "T1505.003"], "note": "Deterministic preview gold from synthetic web access log attack tags; requires human review."}
+{"id": 10, "gold_ttps": ["T1595", "T1595.002"], "note": "Deterministic preview gold from synthetic web access log attack tags; requires human review."}

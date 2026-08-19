@@ -1,0 +1,2 @@
+dataset,model,method,evaluated_items,tp,fp,fn,precision,recall,f1
+WEB_LOG,llama3.1:8b,Full Pipeline,10,15,7,5,0.6818181818181818,0.75,0.7142857142857143

@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import time
 import uuid
@@ -40,7 +41,7 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 OUTPUT_FILE = DATA_DIR / "cti_article_securelist_threat_categories.jsonl"
 
 # Ollama 設定
-OLLAMA_HOST = "http://192.168.50.235:11434"
+OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434")
 OLLAMA_URL = f"{OLLAMA_HOST}/api/chat"
 OLLAMA_TAGS_URL = f"{OLLAMA_HOST}/api/tags"
 OLLAMA_MODEL = "llama3.1:8b"

@@ -1,0 +1,41 @@
+{
+  "baseline_run": "experiments/ablation/model_comparison/llama3_1_8b_log_split_translator_extractor/LOG/results/metrics_parent_level.csv",
+  "baseline_parent_level_full_pipeline": {
+    "tp": 13,
+    "fp": 8,
+    "fn": 7,
+    "precision": 0.6190476190476191,
+    "recall": 0.65,
+    "f1": 0.6341463414634146
+  },
+  "new_run": "experiments/ablation/model_comparison/llama3_1_8b_log_openssh_mild_improved/LOG/results/metrics.csv",
+  "new_exact_full_pipeline": {
+    "tp": 16,
+    "fp": 6,
+    "fn": 4,
+    "precision": 0.7272727272727273,
+    "recall": 0.8,
+    "f1": 0.761904761904762
+  },
+  "new_parent_level_full_pipeline": {
+    "tp": 20,
+    "fp": 2,
+    "fn": 0,
+    "precision": 0.9090909090909091,
+    "recall": 1.0,
+    "f1": 0.9523809523809523
+  },
+  "prompt_changes": [
+    "Translator: preserve OpenSSH phrases such as Failed password, invalid user, authentication failure, max retries, preauth, and ssh2.",
+    "Translator: explicitly state repeated failed SSH authentication only when repeated failures or max retries are visible.",
+    "Extractor: preserve failed password / invalid user / max retries / ssh2 in actions.",
+    "Extractor: rewrite invalid-user evidence as attempted SSH login with invalid user instead of only used non-existent user.",
+    "Extractor: add repeated failed SSH authentication attempts wording for repeated failures.",
+    "Extractor: forbid treating invalid usernames as user discovery and forbid inferring valid accounts or successful access from failed logins.",
+    "Validator: failed logins/invalid users do not support T1078 Valid Accounts.",
+    "Validator: invalid usernames do not support T1033 System Owner/User Discovery.",
+    "Validator: repeated failed SSH authentication can support brute force; SSH protocol/service evidence can support SSH remote service.",
+    "Validator: neighboring techniques such as sniffing, key persistence, tunneling, session hijacking, lateral movement, and discovery require explicit evidence."
+  ],
+  "caution": "Parent-level score is much higher because T1110.003 is counted as parent T1110. Use exact score as the conservative main LOG result."
+}

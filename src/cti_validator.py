@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -10,7 +11,7 @@ from tqdm import tqdm
 # =========================
 # 1. 設定區 (Configuration)
 # =========================
-OLLAMA_URL = "http://192.168.50.235:11434/api/chat"
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434/api/chat")
 MODEL = "llama3.1:8b"  # 確保你的 Ollama 有這個模型
 
 # [最佳實踐] 自動定位專案根目錄，不管在哪執行都不會報錯路徑
@@ -48,6 +49,8 @@ Instructions:
 2. For each candidate technique, determine if the extracted behavior actually appears in the text.
 3. Remove hallucinations or irrelevant techniques.
 4. Rank the remaining techniques by likelihood (highest confidence first).
+5. Keep a technique only when the paragraph contains concrete behavior evidence for that technique.
+6. Prefer the most specific supported technique in the candidate list, but keep the parent if the text supports only the broader behavior.
 
 Input Format:
 - CTI Paragraph: A text describing cyber threats.
@@ -67,6 +70,36 @@ Example Output:
 
 DO NOT output any text outside the JSON object.
 """
+# """You are a cybersecurity expert.
+
+# Task:
+# Analyze the provided "CTI Paragraph" and the "Candidate List" of MITRE ATT&CK techniques.
+# Select candidates that are supported by the paragraph, including actions that are clearly implied or necessary consequences of the described behavior
+
+# Instructions:
+# 1. Read the paragraph carefully.
+# 2. For each candidate technique, determine if the extracted behavior actually appears in the text.
+# 3. Remove hallucinations or irrelevant techniques.
+# 4. Rank the remaining techniques by likelihood (highest confidence first).
+
+# Input Format:
+# - CTI Paragraph: A text describing cyber threats.
+# - Candidate List: Potential technique IDs found by vector search.
+
+# Output Format (Strict JSON):
+# Return a JSON object with a single key "final_ttp_list".
+# The list should contain objects with "technique_id" and "reason", ordered from highest confidence to lowest.
+
+# Example Output:
+# {
+#   "final_ttp_list": [
+#     {"technique_id": "T1071.001", "reason": "Text explicitly mentions HTTP traffic."},
+#     {"technique_id": "T1059.003", "reason": "Text mentions command execution."}
+#   ]
+# }
+
+# DO NOT output any text outside the JSON object.
+# """
 
 # =========================
 # 3. 輔助函式
@@ -93,15 +126,16 @@ def load_technique_meta(stix_path: Path) -> Dict[str, str]:
                     tid = ref.get("external_id")
                     break
             if tid:
-                id2name[tid] = obj.get("name", "Unknown")
+                name = obj.get("name", "Unknown")
+                id2name[tid] = name
     return id2name
 
 def build_user_message(paragraph: str, candidates: List[str], id2name: Dict[str, str]) -> str:
-    # 格式化候選名單： T1059 (Command and Scripting Interpreter)
+    # 格式化候選名單： T1059 (Command and Scripting Interpreter: short definition)
     cand_str = ""
     for tid in candidates:
-        name = id2name.get(tid, "Unknown")
-        cand_str += f"- {tid} ({name})\n"
+        detail = id2name.get(tid, "Unknown")
+        cand_str += f"- {tid} ({detail})\n"
 
     return (
         f"### CTI Paragraph ###\n{paragraph}\n\n"

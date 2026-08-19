@@ -1,0 +1,11 @@
+dataset,metric_scope,method,items,tp,fp,fn,precision,recall,f1,source_metrics
+cti,parent_sub_relaxed,Full Pipeline,50,337,68,117,0.8320987654320988,0.7422907488986784,0.7846332945285216,cti/metrics/three_method_ablation_metrics.csv
+cti,parent_sub_relaxed,No Validator,50,405,1151,49,0.2602827763496144,0.8920704845814978,0.40298507462686567,cti/metrics/three_method_ablation_metrics.csv
+cti,parent_sub_relaxed,No Extractor,50,84,119,370,0.41379310344827586,0.18502202643171806,0.2557077625570776,cti/metrics/three_method_ablation_metrics.csv
+log_openssh,exact,Full Pipeline,10,16,6,4,0.7272727272727273,0.8,0.761904761904762,log_openssh/metrics/metrics_all_methods_exact.csv
+log_openssh,exact,No Validator,10,16,69,4,0.18823529411764706,0.8,0.3047619047619048,log_openssh/metrics/metrics_all_methods_exact.csv
+log_openssh,exact,No Translator,10,16,6,4,0.7272727272727273,0.8,0.761904761904762,log_openssh/metrics/metrics_all_methods_exact.csv
+log_openssh,exact,No Extractor,10,15,6,5,0.7142857142857143,0.75,0.7317073170731706,log_openssh/metrics/metrics_all_methods_exact.csv
+log_windows,exact,Full Pipeline,10,36,18,41,0.6666666666666666,0.4675324675324675,0.549618320610687,log_windows/metrics/metrics.csv
+log_windows_security_only,exact,Windows Prompt + Lexical v2,20,21,16,5,0.5675675675675675,0.8076923076923077,0.6666666666666666,log_windows_security_only/metrics/security_only_strict_metrics.csv
+log_windows_security_only,parent_level,Windows Prompt + Lexical v2,20,22,14,4,0.6111111111111112,0.8461538461538461,0.7096774193548387,log_windows_security_only/metrics/security_only_strict_metrics.csv

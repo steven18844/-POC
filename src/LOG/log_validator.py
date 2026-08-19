@@ -23,7 +23,7 @@ os.chdir(project_root)
 # 1. 設定區 (Configuration)
 # ==========================================
 # 請確認這是你的 Ollama IP
-OLLAMA_URL = "http://192.168.50.235:11434/api/chat"
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434/api/chat")
 MODEL = "llama3.1:8b" 
 
 # 輸入檔案

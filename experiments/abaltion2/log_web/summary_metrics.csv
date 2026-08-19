@@ -1,0 +1,2 @@
+dataset,metric_scope,method,evaluated_items,tp,fp,fn,precision,recall,f1,source_metrics
+log_web,exact,Full Pipeline,10,15,7,5,0.6818181818181818,0.75,0.7142857142857143,log_web/metrics/metrics.csv

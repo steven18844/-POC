@@ -1,0 +1,8 @@
+measurement,dataset,cti_documents,log_windows,raw_log_lines,pipeline_log_records,unit_size,event_or_publication_range,coverage_duration,note
+stage_timing,cti,50,0,0,0,1 CTI document,2020-2026,7 publication years (inclusive),Publication-year range of the selected CTI articles
+stage_timing,log_openssh,0,10,500,500,50 raw log lines,Dec 10 06:55:46-Dec 10 09:12:37 (year and timezone unavailable),02:16:51,First 500 lines of data/OpenSSH_2k.log
+stage_timing,log_openssh_overlap,0,19,500,950,50 raw log lines per window,Dec 10 06:55:46-Dec 10 09:12:37 (year and timezone unavailable),02:16:51,First 500 unique lines; window size 50 and stride 25 produce 19 windows and 950 processed line instances
+stage_timing,log_windows,0,10,500,110,50 raw source lines per window,2026-05-27 01:00:27-2026-05-27 02:21:24 (timezone unavailable),01:20:57,Wazuh filtering reduced 500 covered source lines to 110 records passed to the pipeline
+stage_timing,log_web,0,10,500,500,50 raw log lines,2026-06-02 00:00:10-2026-06-02 00:58:23 UTC,00:58:13,First 500 lines of the web access log
+stage_timing,log_combined,0,30,1500,1110,1 LOG window,dataset-specific,dataset-specific,Weighted timing aggregate across OpenSSH Windows and Web
+trust_inference,trust_inference,191,10,500,500,10 LOG queries x 191 CTI documents per run,CTI 2020-2026; LOG Dec 10 06:55:46-Dec 10 09:12:37 (LOG year and timezone unavailable),7 CTI publication years (inclusive); 02:16:51 LOG coverage,200 ranking runs; 1910 LOG-CTI comparisons per run and 382000 comparisons total

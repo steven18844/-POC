@@ -1,0 +1,7 @@
+method,hit_definition,k,evaluated_logs,hits,hit_rate
+baseline_jaccard,most_relevant_cti_id_in_topk,1,10,10,1.0
+baseline_jaccard,most_relevant_cti_id_in_topk,3,10,10,1.0
+baseline_jaccard,most_relevant_cti_id_in_topk,5,10,10,1.0
+weighted_jaccard,most_relevant_cti_id_in_topk,1,10,10,1.0
+weighted_jaccard,most_relevant_cti_id_in_topk,3,10,10,1.0
+weighted_jaccard,most_relevant_cti_id_in_topk,5,10,10,1.0

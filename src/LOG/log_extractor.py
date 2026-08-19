@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import time
 import argparse
@@ -13,7 +14,7 @@ import httpx
 # 設定區
 # =========================
 # 請確認這是你顯卡機的 IP
-OLLAMA_URL = "http://192.168.50.235:11434/api/chat"
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434/api/chat")
 MODEL = "llama3.1:8b" 
 
 INPUT_FILE = "wazuh_analysis_result.json"  
